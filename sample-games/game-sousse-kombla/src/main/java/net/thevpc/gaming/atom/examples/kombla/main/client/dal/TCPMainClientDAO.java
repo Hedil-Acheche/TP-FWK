@@ -94,9 +94,9 @@ public class TCPMainClientDAO implements MainClientDAO {
             players.add(readPlayer());
         }
         int spritesCount = inputStream.readInt();
-        List<Sprite> sprites = new ArrayList<>();
+        List<DynamicGameModel.SpriteData> sprites = new ArrayList<>();
         for (int i = 0; i < spritesCount; i++) {
-            sprites.add(readSprite());
+            sprites.add(readSpriteData()); // Assuming a new method readSpriteData() or modification of readSprite()
         }
         return new DynamicGameModel(frame, sprites, players);
     }
@@ -116,7 +116,7 @@ public class TCPMainClientDAO implements MainClientDAO {
         return player;
     }
 
-    Sprite readSprite() throws IOException {
+    DynamicGameModel.SpriteData readSpriteData() throws IOException {
         int id = inputStream.readInt();
         String kind = inputStream.readUTF();
         String name = inputStream.readUTF();
@@ -125,21 +125,15 @@ public class TCPMainClientDAO implements MainClientDAO {
         double direction = inputStream.readDouble();
         int playerId = inputStream.readInt();
         int movementStyle = inputStream.readInt();
-        DefaultSprite sprite = new DefaultSprite();
-        sprite.setId(id);
-        sprite.setKind(kind);
-        sprite.setName(name);
-        sprite.setLocation(x, y);
-        sprite.setDirection(direction);
-        sprite.setPlayerId(playerId);
-        sprite.setMovementStyle(movementStyle);
         int propsCount = inputStream.readInt();
+        // We don't need to read properties for SpriteData as it doesn't support them
+        // yet
+        // But we must consume them from the stream to keep sync
         for (int i = 0; i < propsCount; i++) {
-            String key = inputStream.readUTF();
-            String value = inputStream.readUTF();
-            sprite.setProperty(key, value);
+            inputStream.readUTF();
+            inputStream.readUTF();
         }
-        return sprite;
+        return new DynamicGameModel.SpriteData(id, kind, x, y, direction, playerId);
     }
 
     @Override

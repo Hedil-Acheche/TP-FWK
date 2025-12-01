@@ -1,0 +1,11 @@
+nohup: ignoring input
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------< net.thevpc.gaming.atom.examples:game-sousse-kombla >---------
+[INFO] Building net.thevpc.gaming.atom.examples.game-sousse-kombla 0.7.3
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- exec:3.6.2:exec (default-cli) @ game-sousse-kombla ---
+Attempting to connect to RMI server at: rmi://localhost:1099/KomblaServer
+Successfully connected to RMI server! Player ID: 2

@@ -11,8 +11,10 @@ import net.thevpc.gaming.atom.examples.kombla.main.shared.model.StartGameInfo;
 import net.thevpc.gaming.atom.annotations.AtomSceneEngine;
 import net.thevpc.gaming.atom.model.*;
 import net.thevpc.gaming.atom.examples.kombla.main.server.dal.MainServerDAO;
-import net.thevpc.gaming.atom.examples.kombla.main.server.dal.TCPMainServerDAO;
+import net.thevpc.gaming.atom.examples.kombla.main.server.dal.RMIMainServerDAO;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
 /**
@@ -26,14 +28,33 @@ public class MainServerEngine extends BaseMainEngine {
     @Override
     protected void sceneActivating() {
         super.sceneActivating();
-        // put here your MainClientDAO instance
-        dal = new TCPMainServerDAO();
+        // Switch to RMI implementation
+        try {
+            dal = new RMIMainServerDAO();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to create RMI server", e);
+        }
+        // dal = new TCPMainServerDAO();
         // dal = new UDPMainServerDAO();
+
         dal.start(new MainServerDAOListener() {
             @Override
             public StartGameInfo onReceivePlayerJoined(String name) {
                 Sprite sprite = addBomberPlayer(name);
                 int playerId = sprite.getPlayerId();
+
+                // Force immediate model update to all clients
+                List<DynamicGameModel.SpriteData> spriteDataList = new ArrayList<>();
+                for (Sprite s : getSprites()) {
+                    spriteDataList.add(new DynamicGameModel.SpriteData(
+                            s.getId(), s.getKind(), s.getLocation().getX(), s.getLocation().getY(), s.getDirection(),
+                            s.getPlayerId()));
+                }
+
+                dal.sendModelChanged(new DynamicGameModel(getFrame(),
+                        spriteDataList,
+                        getPlayers().stream().map(Player::copy).collect(Collectors.toList())));
+
                 return new StartGameInfo(playerId, maze);
             }
 
@@ -79,10 +100,17 @@ public class MainServerEngine extends BaseMainEngine {
             case "GAMING":
             case "GAMEOVER": {
                 // do nothing
-                dal.sendModelChanged(new DynamicGameModel(getFrame(),
-                        // copy to fix ObjectOutputStream issue!
-                        getSprites().stream().map(Sprite::copy).collect(Collectors.toList()),
-                        getPlayers().stream().map(Player::copy).collect(Collectors.toList())));
+                if (dal != null) {
+                    List<DynamicGameModel.SpriteData> spriteDataList = new ArrayList<>();
+                    for (Sprite s : getSprites()) {
+                        spriteDataList.add(new DynamicGameModel.SpriteData(
+                                s.getId(), s.getKind(), s.getLocation().getX(), s.getLocation().getY(),
+                                s.getDirection(), s.getPlayerId()));
+                    }
+                    dal.sendModelChanged(new DynamicGameModel(getFrame(),
+                            spriteDataList,
+                            getPlayers().stream().map(Player::copy).collect(Collectors.toList())));
+                }
                 break;
             }
         }

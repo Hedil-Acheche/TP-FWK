@@ -13,7 +13,6 @@ import net.thevpc.gaming.atom.engine.maze.MazeTypeDecorator;
 import net.thevpc.gaming.atom.examples.kombla.main.shared.engine.AbstractMainEngine;
 import net.thevpc.gaming.atom.model.*;
 
-
 /**
  * @author Taha Ben Salah (taha.bensalah@gmail.com)
  */
@@ -77,7 +76,6 @@ public class BaseMainEngine extends AbstractMainEngine {
         return person;
     }
 
-
     public Sprite findBomber(int playerId) {
         return findSpriteByKind("Person", playerId, null);
     }
@@ -102,8 +100,17 @@ public class BaseMainEngine extends AbstractMainEngine {
      */
     @Override
     public void updateModel() {
-        if (findSpritesByKind("Person").size() < 2) {
+        String currentPhase = (String) getModel().getProperty("Phase");
+        int playerCount = findSpritesByKind("Person").size();
+
+        if ("WAITING".equals(currentPhase) && playerCount >= 2) {
+            // Start the game when we have at least 2 players
+            getModel().setProperty("Phase", "GAMING");
+            System.out.println("[Game] Starting game with " + playerCount + " players");
+        } else if (playerCount < 2 && "GAMING".equals(currentPhase)) {
+            // End game if we drop below 2 players during gameplay
             getModel().setProperty("Phase", "GAMEOVER");
+            System.out.println("[Game] Game over - not enough players");
         }
     }
 

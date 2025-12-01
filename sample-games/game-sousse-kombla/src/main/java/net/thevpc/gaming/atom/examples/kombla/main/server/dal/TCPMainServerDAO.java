@@ -149,15 +149,31 @@ public class TCPMainServerDAO implements MainServerDAO {
                     for (Player player : dynamicGameModel.getPlayers()) {
                         writePlayer(player, out);
                     }
-                    out.writeInt(dynamicGameModel.getSprites().size());
-                    for (Sprite sprite : dynamicGameModel.getSprites()) {
-                        writeSprite(sprite, out);
+                    if (dynamicGameModel.getSprites() != null) {
+                        out.writeInt(dynamicGameModel.getSprites().size());
+                        for (DynamicGameModel.SpriteData sprite : dynamicGameModel.getSprites()) {
+                            writeSpriteData(sprite, out);
+                        }
+                    } else {
+                        out.writeInt(0);
                     }
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
             }
         }
+    }
+
+    void writeSpriteData(DynamicGameModel.SpriteData sprite, DataOutputStream out) throws IOException {
+        out.writeInt(sprite.id);
+        out.writeUTF(sprite.kind == null ? "" : sprite.kind);
+        out.writeUTF(""); // name
+        out.writeDouble(sprite.x);
+        out.writeDouble(sprite.y);
+        out.writeDouble(sprite.direction);
+        out.writeInt(sprite.playerId);
+        out.writeInt(0); // movementStyle
+        out.writeInt(0); // properties size
     }
 
     static class ClientSession {

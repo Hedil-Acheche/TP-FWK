@@ -1,0 +1,16 @@
+nohup: ignoring input
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------< net.thevpc.gaming.atom.examples:game-sousse-kombla >---------
+[INFO] Building net.thevpc.gaming.atom.examples.game-sousse-kombla 0.7.3
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- exec:3.6.2:exec (default-cli) @ game-sousse-kombla ---
+[RMI] Created new RMI registry on port 1099
+[RMI] Server bound as 'KomblaServer' on port 1099
+[RMI] Server DAO started with listener: net.thevpc.gaming.atom.examples.kombla.main.server.engine.MainServerEngine$1@624cb700
+[RMI] Player connected: boss (id=2)
+[RMI] Failed to send initial model: error marshalling arguments; nested exception is: 
+	java.io.NotSerializableException: net.thevpc.gaming.atom.model.CollisionSides
+[Game] Starting game with 2 players

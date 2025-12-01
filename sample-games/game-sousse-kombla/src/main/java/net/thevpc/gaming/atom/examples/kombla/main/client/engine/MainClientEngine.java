@@ -6,7 +6,7 @@ package net.thevpc.gaming.atom.examples.kombla.main.client.engine;
 
 import net.thevpc.gaming.atom.examples.kombla.main.client.dal.MainClientDAO;
 import net.thevpc.gaming.atom.examples.kombla.main.client.dal.MainClientDAOListener;
-import net.thevpc.gaming.atom.examples.kombla.main.client.dal.TCPMainClientDAO;
+import net.thevpc.gaming.atom.examples.kombla.main.client.dal.RMIMainClientDAO;
 import net.thevpc.gaming.atom.examples.kombla.main.shared.engine.AbstractMainEngine;
 import net.thevpc.gaming.atom.examples.kombla.main.shared.model.DynamicGameModel;
 import net.thevpc.gaming.atom.examples.kombla.main.shared.model.StartGameInfo;
@@ -18,15 +18,20 @@ import net.thevpc.gaming.atom.model.*;
  */
 @AtomSceneEngine(id = "mainClient", columns = 12, rows = 12)
 public class MainClientEngine extends AbstractMainEngine {
-    private MainClientDAO dao = new TCPMainClientDAO();
+    private MainClientDAO dao;
 
     public MainClientEngine() {
     }
 
     @Override
     protected void sceneActivating() {
-        // put here your MainClientDAO instance
-        dao = new TCPMainClientDAO();
+        // Switch to RMI implementation
+        try {
+            dao = new RMIMainClientDAO();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to create RMI client", e);
+        }
+        // dao = new TCPMainClientDAO();
         // dao = new UDPMainClientDAO();
 
         dao.start(new MainClientDAOListener() {
@@ -35,6 +40,9 @@ public class MainClientEngine extends AbstractMainEngine {
                 invokeLater(new Runnable() {
                     @Override
                     public void run() {
+                        System.out.println("[Client] Updating model. Frame=" + model.getFrame() +
+                                " Sprites=" + (model.getSprites() == null ? 0 : model.getSprites().size()) +
+                                " Players=" + (model.getPlayers() == null ? 0 : model.getPlayers().size()));
                         resetSprites();
                         resetPlayers();
                         getModel().setFrame(model.getFrame());
@@ -42,12 +50,19 @@ public class MainClientEngine extends AbstractMainEngine {
                             Player p = createPlayer().copyFrom(player);
                             addPlayer(p);
                         }
-                        for (Sprite sprite : model.getSprites()) {
-                            Sprite s = createSprite(sprite.getKind()).copyFrom(sprite);
-                            if ("Person".equals(sprite.getKind()) || "Bomb".equals(sprite.getKind())) {
-                                s.setSize(new ModelDimension(0.5, 0.5));
+                        if (model.getSprites() != null) {
+                            for (DynamicGameModel.SpriteData spriteData : model.getSprites()) {
+                                Sprite s = createSprite(spriteData.kind);
+                                s.setId(spriteData.id);
+                                s.setLocation(new ModelPoint(spriteData.x, spriteData.y));
+                                s.setDirection(spriteData.direction);
+                                s.setPlayerId(spriteData.playerId);
+
+                                if ("Person".equals(spriteData.kind) || "Bomb".equals(spriteData.kind)) {
+                                    s.setSize(new ModelDimension(0.5, 0.5));
+                                }
+                                addSprite(s);
                             }
-                            addSprite(s);
                         }
                         MainClientEngine.this.getModel().setProperty("modelChanged", System.currentTimeMillis());
                     }
